@@ -1,0 +1,26 @@
+name: Build
+run-name: ${{ github.actor }} is building
+on: [push]
+jobs:
+  Build-Release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - run: sudo dpkg --add-architecture i386
+      - run: sudo apt-get update
+      - name: Install deps
+        run: sudo apt-get install -y mingw-w64 build-essential gcc-multilib
+
+      - name: build
+        run: make HOST_CC="gcc -m32" CROSS=i686-w64-mingw32- TARGET_SYS=Windows LDFLAGS='-static-libgcc'
+
+      - name: Prepare artifacts
+        run: rm -rf dist && mkdir dist && cp src/lua51.dll dist && cd dist && sha256sum lua51.dll > sha256sums
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          path: dist/
+          name: release-files
+
