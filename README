@@ -1,3 +1,39 @@
+About this project
+==================
+
+This is just a fork of LuaJIT with some tweaks to make it nice as a drop-in for
+Noita.
+
+* Removes all bytecode read/write. The base game doesn't use this and all mods
+  ship with source, not bytecode. The game does try to prevent the loading of
+  bytecode, but it's simpler to just remove it entirely; bytecode loading is
+  not strictly checked, so is a sandbox escape vector.
+
+Build on Linux (with mingw 32-bit installed) with:
+
+```
+make HOST_CC="gcc -m32" CROSS=i686-w64-mingw32- TARGET_SYS=Windows LDFLAGS='-static-libgcc' -j
+```
+
+There are a few possible incompatibilities that have been introduced; I asked
+for Claude to fix them (see the `claude` branch) but the only ones that look
+possible to cause issues are:
+
+* Number formatting will work differently when built on Linux -- it will use
+  GCC style rather than MSVC style flout output. If some mod depends on the
+  exact stringified float output, this will break it.
+* Very large floats fail parsing rather than becoming infinity. This affects
+  two shapes:
+  * `0.0<1 million 0s>1e1000002` is `nil` here, `1` on Noita. Seems extremely
+    unlikely. This breakage was caused by a security fix which bounds the size
+    of the decimal part.
+  * `1e10000000000` is `nil` here, `inf` on Noita. This could be an issue if a
+    mod generates a float as a string and then parses it. Weird, but possible.
+
+There's also a bug in the LuaJIT version Noita uses' `ffi` module which causes
+`sizeof(some_reference_type)` to use the wrong value. Mods probably work around
+this, but if they don't, they will behave differently now, possibly incorrectly.
+
 README for LuaJIT 2.0
 ---------------------
 

@@ -150,7 +150,7 @@ ERRDEF(XLDUP,	"duplicate label " LUA_QS)
 ERRDEF(XGSCOPE,	"<goto %s> jumps into the scope of local " LUA_QS)
 
 /* Bytecode reader errors. */
-ERRDEF(BCFMT,	"cannot load incompatible bytecode")
+ERRDEF(NOBC,	"cannot load bytecode")
 ERRDEF(BCBAD,	"cannot load malformed bytecode")
 
 #if LJ_HASFFI
